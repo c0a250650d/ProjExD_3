@@ -186,7 +186,6 @@ class Score:
     """
     スコア表示に関するクラス
     """
-
     def __init__(self):
         self.fonto = pg.font.Font(None, 50)
         self.color = (0, 0, 255)
@@ -199,6 +198,7 @@ class Score:
     def update(self, screen: pg.Surface):
         """
         現在のスコアを表示する
+        引数 screen：画面Surface
         """
         self.img = self.fonto.render(f"Score: {self.score}", 0, self.color)
         self.rct = self.img.get_rect()
