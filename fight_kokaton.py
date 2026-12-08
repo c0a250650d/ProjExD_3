@@ -145,6 +145,29 @@ class Bomb:
         screen.blit(self.img, self.rct)
 
 
+class Explosion:
+    """
+    爆発エフェクトに関するクラス
+    """
+    def __init__(self, bomb: "Bomb"):
+        img = pg.image.load("fig/explosion.gif").convert_alpha() # 演習3 爆発画像と上下左右反転した画像
+        self.imgs = [
+            img,
+            pg.transform.flip(img, True, True)
+        ]
+
+        self.rct = self.imgs[0].get_rect() # 演習3 爆発画像の表示位置を爆弾の中心に合わせる
+        self.rct.center = bomb.rct.center
+        self.life = 10
+
+    def update(self, screen: pg.Surface):
+        self.life -= 1
+
+        if self.life > 0:
+            img = self.imgs[self.life % 2]
+            screen.blit(img, self.rct)
+
+
 class Score:
     """
     スコア表示に関するクラス
@@ -179,6 +202,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)] # 練習問題5
     # beams = None  # ゲーム初期化時にはビームは存在しない 練習問題1
     beams = [] # ビームのための空のリスト 演習2
+    explosions = []  # 演習3 爆発エフェクト
     score = Score() # 演習1
     clock = pg.time.Clock()
     tmr = 0
@@ -204,12 +228,15 @@ def main():
                     time.sleep(1)
                     return
 
+        for explosion in explosions: # 演習3
+                    explosion.update(screen)
 
         for j, beam in enumerate(beams): # 演習2
                     if beam is not None:
                         for i, bomb in enumerate(bombs):
                             if bomb is not None:
                                 if beam.rct.colliderect(bomb.rct):
+                                    explosions.append(Explosion(bomb)) # 演習3 エフェクト
                                     bombs[i] = None
                                     beams[j] = None
                                     bird.change_img(6, screen)
@@ -221,6 +248,7 @@ def main():
 
         bombs = [bomb for bomb in bombs if bomb is not None]
         beams = [beam for beam in beams if beam is not None]
+        explosions = [explosion for explosion in explosions if explosion.life > 0]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
